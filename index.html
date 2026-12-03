@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SourceCheck Desk — research briefs with audited citations</title>
+<meta name="description" content="An open agentic website by Zynth Labs: ask a research question, get a brief whose citations a second agent network independently re-read and checked. Built on the Open Agentic Web specification (MVP Profile 0.3).">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✓</text></svg>">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <div>
+      <h1>SourceCheck Desk</h1>
+      <p class="tagline">Research briefs whose citations are <strong>independently re-read and checked</strong> by a second agent network — before you see them.</p>
+    </div>
+    <div class="header-meta">
+      <span class="badge">Open Agentic Web · MVP Profile 0.3</span>
+      <span class="badge badge-soft">by Zynth Labs</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap layout">
+  <section class="panel panel-main" aria-labelledby="ask-heading">
+    <h2 id="ask-heading">Ask the desk</h2>
+    <p class="hint">Pick a network, ask a question, and watch the agents work in the live trace. The
+      <strong>Research Desk</strong> searches live public sources, writes a cited brief, then hands it to the
+      <strong>Citation Auditor</strong> — a separate published agent network — which re-reads every cited page
+      and flags anything the source does not support. You can also run the Citation Auditor on its own, on any brief.</p>
+
+    <label class="field">
+      <span>Agent network</span>
+      <select id="network-select"></select>
+    </label>
+
+    <label class="field">
+      <span id="request-label">Your question</span>
+      <textarea id="request-input" rows="4" placeholder="e.g. What is the current evidence that retrieval-augmented generation reduces hallucinations in large language models?"></textarea>
+    </label>
+
+    <div id="sample-queries" class="chips" aria-label="Sample queries"></div>
+
+    <div class="run-row">
+      <button id="run-button" class="primary">Run the agents</button>
+      <span id="run-status" class="status" role="status"></span>
+    </div>
+
+    <div id="answer" class="answer" hidden></div>
+  </section>
+
+  <aside class="side">
+    <section class="panel" aria-labelledby="trace-heading">
+      <h2 id="trace-heading">Live trace</h2>
+      <p class="hint">Every agent start, model call, tool call, consent request and result, as it happens. Nothing is hidden: this is the run, not a summary of it.</p>
+      <ol id="trace" class="trace"></ol>
+    </section>
+
+    <section class="panel" aria-labelledby="explorer-heading">
+      <h2 id="explorer-heading">Source explorer</h2>
+      <p class="hint">The desk's tools are real. Run the same live searches the agents use — no AI key needed.</p>
+      <label class="field">
+        <span>Tool</span>
+        <select id="explorer-tool"></select>
+      </label>
+      <label class="field">
+        <span id="explorer-input-label">Search terms</span>
+        <input id="explorer-input" type="text" placeholder="e.g. solid-state battery">
+      </label>
+      <button id="explorer-run">Search</button>
+      <div id="explorer-results" class="explorer-results"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="settings-heading">
+      <h2 id="settings-heading">AI model settings</h2>
+      <p class="hint">The agents run in <em>your</em> browser, on a model <em>you</em> choose and pay for — this site
+        has no server and never sees your key. The key is stored only in this browser and sent only to the
+        router you pick. Mozilla Otari is the preset the challenge provides credits for; OpenRouter and any
+        OpenAI-compatible endpoint work too.</p>
+      <label class="field">
+        <span>Provider</span>
+        <select id="provider-select">
+          <option value="otari">Mozilla Otari</option>
+          <option value="openrouter">OpenRouter</option>
+          <option value="openai">OpenAI</option>
+          <option value="groq">Groq</option>
+          <option value="custom">Custom endpoint</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>Router base URL</span>
+        <input id="base-url" type="url" spellcheck="false">
+      </label>
+      <label class="field">
+        <span>Model</span>
+        <input id="model" type="text" spellcheck="false">
+      </label>
+      <label class="field">
+        <span>API key</span>
+        <input id="api-key" type="password" autocomplete="off" placeholder="Stored only in this browser">
+      </label>
+      <div class="run-row">
+        <button id="settings-save" class="primary">Save settings</button>
+        <button id="settings-clear">Forget key</button>
+      </div>
+      <p id="settings-status" class="status" role="status"></p>
+    </section>
+
+    <section class="panel" aria-labelledby="spec-heading">
+      <h2 id="spec-heading">Spec files</h2>
+      <p class="hint">This site is a conforming open agentic website. Its published artifacts:</p>
+      <ul class="file-list">
+        <li><a href="./agent-manifest.json">agent-manifest.json</a> — the site's agent networks, router and peer policy</li>
+        <li><a href="./research_desk.network.json">research_desk.network.json</a> — the research network (3 agents)</li>
+        <li><a href="./citation_auditor.network.json">citation_auditor.network.json</a> — the auditor network (callable by any site)</li>
+        <li><a href="./links.json">links.json</a> — peer-network bindings</li>
+        <li><a href="./runtime/runtime.js">runtime/runtime.js</a> — the browser runtime that runs the networks</li>
+        <li><a href="./site-actions.js">site-actions.js</a> — the site actions behind the <code>website_*</code> tools</li>
+      </ul>
+      <p class="hint">Other agentic websites can call the Citation Auditor at
+        <code>https://zynthlabsio.github.io/sourcecheck-desk/citation_auditor</code> under the spec's peer protocol:
+        it will run in <em>their</em> visitors' browsers, on their own model settings.</p>
+    </section>
+  </aside>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>SourceCheck Desk is an open-source entry to the Cognizant Open Agentic Web Challenge, built by
+      <a href="https://github.com/zynthlabsio">Zynth Labs</a>. Source:
+      <a href="https://github.com/zynthlabsio/sourcecheck-desk">github.com/zynthlabsio/sourcecheck-desk</a> (MIT).
+      Research sources: OpenAlex, Wikipedia, Hacker News, GitHub — all public, keyless APIs.</p>
+  </div>
+</footer>
+
+<div id="consent-modal" class="modal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="consent-title">
+    <h3 id="consent-title">Contact another agent site?</h3>
+    <p id="consent-text"></p>
+    <blockquote id="consent-request"></blockquote>
+    <p class="hint">The other network runs here in your browser, on your own model settings. Your API key is never sent to it. It receives only the request text above.</p>
+    <div class="run-row">
+      <button id="consent-approve" class="primary">Allow this contact</button>
+      <button id="consent-deny">Decline</button>
+    </div>
+  </div>
+</div>
+
+<div id="confirm-modal" class="modal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <h3 id="confirm-title">Confirm this action?</h3>
+    <p id="confirm-text"></p>
+    <pre id="confirm-args"></pre>
+    <div class="run-row">
+      <button id="confirm-approve" class="primary">Run it</button>
+      <button id="confirm-deny">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="./app.js"></script>
+</body>
+</html>

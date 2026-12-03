@@ -1,0 +1,1 @@
+{"description":"SourceCheck Desk — an open agentic website by Zynth Labs (Open Agentic Web MVP Profile 0.3). Static site; no build step and no dependencies.","license":"MIT","name":"sourcecheck-desk","private":true,"scripts":{"serve":"python3 -m http.server 8080 --directory .","test":"node tests/e2e.mjs"},"type":"module","version":"1.0.0"}

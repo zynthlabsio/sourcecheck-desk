@@ -1,0 +1,112 @@
+{
+  "actions": {
+    "agentTools": [
+      "search_openalex",
+      "search_crossref",
+      "search_wikipedia",
+      "search_hacker_news",
+      "search_github_repos",
+      "fetch_page_text"
+    ],
+    "module": "./site-actions.js",
+    "version": 1
+  },
+  "agent_mcp": {
+    "available": false,
+    "front_man": "coordinator",
+    "network": "research_desk",
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "allowed_peers": [
+    "https://zynthlabsio.github.io"
+  ],
+  "brand": "SourceCheck Desk — by Zynth Labs",
+  "deployment": {
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "mode": "static",
+    "public_mcp_facade": false,
+    "self_contained_runtime": true
+  },
+  "linking": {
+    "exports": [
+      {
+        "aliases": [
+          "research_desk",
+          "coordinator"
+        ],
+        "front_man": "coordinator",
+        "network": "research_desk",
+        "url": "research_desk"
+      },
+      {
+        "aliases": [
+          "citation_auditor",
+          "auditor"
+        ],
+        "front_man": "auditor",
+        "network": "citation_auditor",
+        "url": "citation_auditor"
+      }
+    ],
+    "imports": [
+      {
+        "name": "citation_auditor",
+        "network": "research_desk",
+        "url": "https://zynthlabsio.github.io/sourcecheck-desk/citation_auditor"
+      }
+    ],
+    "link_updates": {
+      "mode": "browser-local"
+    },
+    "protocol": "nsdeploy-link/v1"
+  },
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "byok_router": "https://api.otari.ai/api/v1",
+    "mock": false
+  },
+  "networks": [
+    {
+      "description": "Ask a research question and get a short brief whose citations were independently re-read and checked by a second agent network before you see it.",
+      "front_man": "coordinator",
+      "hocon": "./research_desk.network.json",
+      "name": "research_desk",
+      "sample_queries": [
+        "What is the current evidence that retrieval-augmented generation reduces hallucinations in large language models?",
+        "Give me a short brief on the state of solid-state batteries for electric vehicles in 2026.",
+        "What are developers saying about WebGPU adoption, and which projects lead it?",
+        "Summarize what is known about the health effects of microplastics in drinking water."
+      ],
+      "tags": [
+        "agentic-website",
+        "research",
+        "verification"
+      ]
+    },
+    {
+      "description": "Give it a brief and its numbered source list; it re-reads each cited page and reports which claims are supported, which are not, and which could not be checked. Any agentic website may call this network.",
+      "front_man": "auditor",
+      "hocon": "./citation_auditor.network.json",
+      "name": "citation_auditor",
+      "sample_queries": [
+        "Audit this brief: [paste a short brief ending with a numbered Sources list]"
+      ],
+      "tags": [
+        "agentic-website",
+        "verification",
+        "fact-check"
+      ]
+    }
+  ],
+  "peer_policy": {
+    "deny_origins": [],
+    "mode": "closed",
+    "note": "The research desk calls only the Citation Auditor network published on this same site, after the visitor agrees on the consent card. Any other site may call this site's networks under the same protocol."
+  },
+  "theme": {
+    "primary": "#0f5e4d"
+  }
+}
