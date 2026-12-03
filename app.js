@@ -114,8 +114,23 @@ function renderMarkdown(md) {
   const out = [];
   let list = null;
   const flushList = () => { if (list) { out.push(`</${list}>`); list = null; } };
-  for (const rawLine of escaped.split("\n")) {
-    const line = rawLine.trimEnd();
+  const lines = escaped.split("\n");
+  const splitRow = (row) => row.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((c) => c.trim());
+  const isSepRow = (row) => row.includes("-") && /^\s*\|?[\s:|-]+\|?\s*$/.test(row);
+  for (let i = 0; i < lines.length; i += 1) {
+    const line = lines[i].trimEnd();
+    if (/^\s*\|.*\|\s*$/.test(line) && i + 1 < lines.length && isSepRow(lines[i + 1])) {
+      flushList();
+      const head = splitRow(line);
+      const rows = [];
+      i += 2;
+      while (i < lines.length && /^\s*\|.*\|\s*$/.test(lines[i])) { rows.push(splitRow(lines[i])); i += 1; }
+      i -= 1;
+      const th = head.map((c) => `<th>${inline(c)}</th>`).join("");
+      const trs = rows.map((r) => `<tr>${head.map((_, k) => `<td>${inline(r[k] || "")}</td>`).join("")}</tr>`).join("");
+      out.push(`<table><thead><tr>${th}</tr></thead><tbody>${trs}</tbody></table>`);
+      continue;
+    }
     const heading = line.match(/^(#{1,4})\s+(.*)$/);
     const bullet = line.match(/^\s*[-*]\s+(.*)$/);
     const numbered = line.match(/^\s*\d+[.)]\s+(.*)$/);

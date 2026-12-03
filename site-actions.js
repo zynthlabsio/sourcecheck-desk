@@ -138,14 +138,52 @@ function htmlToText(html) {
   return (doc.body?.innerText || "").replace(/\s+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
 }
 
+/**
+ * Page reads are paced and retried. During the 2026-12-03 real-model
+ * run, the auditor fired six fetch_page_text calls in one parallel
+ * burst and Wikipedia answered most of them with HTTP 429, leaving
+ * nearly every claim "could not check". Reads therefore queue up here
+ * with a short gap between them, and a rate-limited (429) or server
+ * error answer is retried with backoff before the reader-proxy
+ * fallback is tried.
+ */
+let pageReadChain = Promise.resolve();
+let lastPageReadAt = 0;
+
+function schedulePageRead(fn) {
+  const task = pageReadChain.then(async () => {
+    const wait = Math.max(0, 900 - (Date.now() - lastPageReadAt));
+    if (wait) await new Promise((r) => setTimeout(r, wait));
+    try { return await fn(); } finally { lastPageReadAt = Date.now(); }
+  });
+  pageReadChain = task.then(() => {}, () => {});
+  return task;
+}
+
+async function fetchDirectText(url) {
+  let lastErr;
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    if (attempt) await new Promise((r) => setTimeout(r, attempt * 2500));
+    try {
+      const res = await fetch(url);
+      if (res.ok) return await res.text();
+      lastErr = new Error(`HTTP ${res.status}`);
+      if (res.status !== 429 && res.status < 500) break;
+    } catch (err) { lastErr = err; }
+  }
+  throw lastErr;
+}
+
 async function fetchPageText({ url }) {
   let parsed;
   try { parsed = new URL(url); } catch { return { ok: false, reason: `"${url}" is not a valid URL` }; }
   if (!/^https?:$/.test(parsed.protocol)) return { ok: false, reason: "Only http(s) URLs can be read" };
+  return schedulePageRead(() => fetchPageTextPaced(parsed));
+}
+
+async function fetchPageTextPaced(parsed) {
   try {
-    const res = await fetch(parsed.href);
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const html = await res.text();
+    const html = await fetchDirectText(parsed.href);
     const text = htmlToText(html).slice(0, MAX_PAGE_CHARS);
     if (text.length < 40) throw new Error("page returned almost no readable text");
     return { ok: true, url: parsed.href, via: "direct", chars: text.length, text };

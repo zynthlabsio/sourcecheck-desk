@@ -39,15 +39,26 @@
       `Access-Control-Allow-Origin: *` as the spec requires.
 - [x] Screenshot captured: `docs/screenshots/desk-with-explorer-results.png`.
 - [x] Devpost text drafted: `DEVPOST-DRAFT.md`.
+- [x] **Real-model run completed end-to-end** (2026-12-03, recorded in
+      `REAL-RUN.md`): the desk ran against a real LLM (pinned
+      `nvidia/nemotron-3-ultra-550b-a55b:free` on the keyless Kilo
+      free lane, entered at runtime only — the site stays BYOK).
+      Brief on solid-state batteries for EVs in 2026; the auditor
+      returned 9 SUPPORTED, 1 NOT SUPPORTED (claim removed from the
+      brief), 1 PARTIALLY SUPPORTED, 3 COULD NOT CHECK. The real
+      model exposed seven bugs (rate-limit bursts, dropped citation
+      markers, step-budget exhaustion, auditor over-fetching, table
+      rendering, …) — all fixed in the shipped code, E2E re-verified.
+- [x] Second screenshot captured:
+      `docs/screenshots/brief-with-audit-verdicts.png` — the real
+      run's completed brief with its audit verdict table.
 
 ## Honestly blocked / by design
 
-- **No real-LLM run yet.** Agent runs need a model key; the design is
-  bring-your-own-key, so this is by design, not a gap. The full
-  composition is proven against a scripted model endpoint plus real
-  tools. A real-key run (Otari credits arrive with Devpost registration;
-  any OpenRouter/OpenAI key also works) should be done once before
-  recording the video, to sanity-check real model behaviour.
+- **Real-model behaviour: checked.** The desk is bring-your-own-key
+  by design; the pre-submission real-model sanity run is DONE
+  (2026-12-03, `REAL-RUN.md`) using a free lane at runtime. The
+  on-camera run for the demo video can use the same lane or any key.
 - **Otari account: optional.** The rules say "Optionally create an
   Otari account". Credit details are provided upon Devpost
   registration, which has not been done yet.
@@ -61,17 +72,13 @@
 
 1. **Register on Devpost and submit** using `DEVPOST-DRAFT.md`
    (organizer: use the account/identity details already on file).
-   Registration also unlocks the Otari credit information.
-2. **One real-key agent run** end-to-end (Otari credits or any key) to
-   confirm real-model behaviour; fix prompts if the brief format drifts.
-3. **Re-check the spec version.** The rules pin the spec "as of the
+   Registration also unlocks the Otari credit information. Both
+   gallery screenshots are already captured in `docs/screenshots/`.
+2. **Re-check the spec version.** The rules pin the spec "as of the
    start of the Submission Period" (11 Nov 2026); the repo's current
    MVP spec is dated 18 Nov 2026 (Profile 0.3) and that is what we
    built to. Re-read for changes in early January before submitting.
-4. **Screenshots for the submission gallery.** One is already captured
-   (`docs/screenshots/`); add one of a completed brief with audit
-   verdicts after step 2.
-5. **Demo video (USER step — narration must be the entrant's own
+3. **Demo video (USER step — narration must be the entrant's own
    voice; AI narration is banned).** Under 2 minutes, on YouTube.
    Ready-to-record outline (≈1:50):
    - 0:00–0:15 — The problem: "AI research tools cite sources nobody
@@ -88,8 +95,9 @@
      network any site can call.
    - 1:45–1:55 — Close: "Built on the open agentic web spec, MIT
      licensed, live now." Show the URL.
-   Record after step 2 so the run on camera uses a real model.
-6. **Submit by 8 Jan 2027** (deadline 11 Jan 2027, 16:00 UTC).
+   The run on camera should use a real model — a verified real run
+   to imitate is recorded in `REAL-RUN.md`.
+4. **Submit by 8 Jan 2027** (deadline 11 Jan 2027, 16:00 UTC).
 
 ## Deadline math
 
