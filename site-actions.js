@@ -86,13 +86,19 @@ async function searchCrossref({ query, limit }) {
   return { ok: true, source: "Crossref", query, count: results.length, results };
 }
 
+function decodeEntities(text) {
+  const el = document.createElement("textarea");
+  el.innerHTML = text;
+  return el.value;
+}
+
 async function searchWikipedia({ query, limit }) {
   const url = "https://en.wikipedia.org/w/api.php?action=query&list=search&format=json&origin=*"
     + `&srsearch=${encodeURIComponent(query)}&srlimit=${clampLimit(limit)}`;
   const data = await getJson(url);
   const results = (data.query?.search || []).map((r) => ({
     title: r.title,
-    snippet: String(r.snippet || "").replace(/<[^>]*>/g, ""),
+    snippet: decodeEntities(String(r.snippet || "").replace(/<[^>]*>/g, "")),
     url: `https://en.wikipedia.org/wiki/${encodeURIComponent(r.title.replace(/ /g, "_"))}`,
   }));
   return { ok: true, source: "Wikipedia", query, count: results.length, results };
